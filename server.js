@@ -4,7 +4,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.get('/', (req, res) => {
-  res.send('Hello from Docker Bangladesh!');
+  res.send('Hello from QuestionPro');
 });
 
 app.get('/health', (req, res) => {
