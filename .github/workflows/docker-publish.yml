@@ -30,3 +30,27 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/docker-tutorial-app:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build-and-push
+    runs-on: self-hosted
+    steps:
+      - name: Pull latest image
+        run: docker pull ${{ secrets.DOCKERHUB_USERNAME }}/docker-tutorial-app:latest
+
+      - name: Replace container
+        run: |
+          docker stop docker-tutorial-app || true
+          docker rm docker-tutorial-app || true
+          docker run -d --name docker-tutorial-app \
+            --restart unless-stopped \
+            -p 3000:3000 \
+            ${{ secrets.DOCKERHUB_USERNAME }}/docker-tutorial-app:latest
+
+      - name: Check container is running
+        run: |
+          sleep 5
+          docker ps --filter "name=docker-tutorial-app" --filter "status=running" | grep docker-tutorial-app
+
+      - name: Clean up old images
+        run: docker image prune -f
